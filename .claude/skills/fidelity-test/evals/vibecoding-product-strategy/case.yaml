@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: vibecoding-product-strategy
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A .pptx deck that asks the team to choose its target users and use case
+  complexity before planning a roadmap, plus a private review.md with a Mermaid slide map, a one-sentence-per-slide brief
+  that flags real gaps, and one paragraph for each of the three audience
+  values. The private answers do not appear anywhere in the deck.
+  The answers in the prompt are made up for this test.
