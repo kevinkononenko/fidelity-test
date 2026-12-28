@@ -149,3 +149,7 @@ The [same folder](.claude/skills/fidelity-test/evals/vibecoding-product-strategy
 | [assets/](.claude/skills/fidelity-test/assets) | The question form, the review visual and the gap note |
 | [scripts/check_outputs.py](.claude/skills/fidelity-test/scripts/check_outputs.py) | Checks that the review matches the deck and follows the rules |
 | [evals/](.claude/skills/fidelity-test/evals) | The test case and test data |
+
+## License
+
+[MIT](LICENSE). You can use, change and share this, as long as you keep the license notice. The company names and logos in the example deck belong to their owners and aren't covered by it.
