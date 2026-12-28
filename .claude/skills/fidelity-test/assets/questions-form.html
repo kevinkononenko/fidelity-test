@@ -1,0 +1,113 @@
+<style>
+#ft { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 24px; }
+#ft label { display: block; font-size: 18px; font-weight: 500; line-height: 1.45; margin: 0 0 12px; }
+#ft textarea { width: 100%; box-sizing: border-box; min-height: 120px; padding: 12px; font: inherit; font-size: 16px; line-height: 1.6; color: var(--text-primary); background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); resize: vertical; }
+#ft .meta { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; }
+#ft .err { font-size: 13px; color: var(--text-danger); min-height: 20px; margin: 6px 0 0; }
+#ft .pick { display: block; width: 100%; text-align: left; font-size: 16px; padding: 14px 16px; margin: 0 0 8px; }
+#ft .pick[aria-pressed="true"] { border-color: var(--border-accent); background: var(--bg-accent); color: var(--text-accent); }
+#ft .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+</style>
+<h2 class="sr-only">Fidelity test questions, shown one at a time with open text answers</h2>
+<div id="ft">
+  <section class="step" data-required data-group="Personal understanding">
+    <p class="meta"></p>
+    <label for="ft-goal">What are you personally trying to achieve here? Make it as selfish as possible.</label>
+    <textarea id="ft-goal" data-share-edit="goal" aria-describedby="ft-goal-err"></textarea>
+    <p class="err" id="ft-goal-err" aria-live="polite"></p>
+  </section>
+  <section class="step" data-required data-group="Personal understanding">
+    <p class="meta"></p>
+    <label for="ft-unknowns">What do you still feel is a mystery/is unknown before we start this?</label>
+    <textarea id="ft-unknowns" data-share-edit="unknowns" aria-describedby="ft-unknowns-err"></textarea>
+    <p class="err" id="ft-unknowns-err" aria-live="polite"></p>
+  </section>
+  <section class="step" data-required data-needs="ft-unknowns" data-group="Personal understanding">
+    <p class="meta"></p>
+    <p class="ask" id="ft-plan-label" style="font-size:18px; font-weight:500; line-height:1.45; margin:0 0 12px">How do you want to handle what is missing?</p>
+    <div role="group" aria-labelledby="ft-plan-label" aria-describedby="ft-plan-err">
+      <button type="button" class="pick" aria-pressed="false">I will fill it in later</button>
+      <button type="button" class="pick" aria-pressed="false">Help me research it</button>
+    </div>
+    <p class="err" id="ft-plan-err" aria-live="polite"></p>
+  </section>
+  <section class="step" data-required data-group="Tribal affiliation">
+    <p class="meta"></p>
+    <label for="ft-values">What are three values that your audience has which will impact how they view your work? You can be as short as one word for each.</label>
+    <textarea id="ft-values" data-share-edit="values" aria-describedby="ft-values-err"></textarea>
+    <p class="err" id="ft-values-err" aria-live="polite"></p>
+  </section>
+  <section class="step" data-group="Optional">
+    <p class="meta"></p>
+    <label for="ft-context">Is there anything else I should use, such as documents, data, a time limit or who will be in the room?</label>
+    <textarea id="ft-context" data-share-edit="context"></textarea>
+  </section>
+  <section class="step" data-group="Optional">
+    <p class="meta"></p>
+    <label for="ft-style">Should this deck match a certain style? Share a website, an existing deck or brand guidelines, or leave this blank.</label>
+    <textarea id="ft-style" data-share-edit="style"></textarea>
+  </section>
+  <div class="row">
+    <button type="button" id="ft-back">Back</button>
+    <span style="flex:1"></span>
+    <button type="button" id="ft-skip">Skip</button>
+    <button type="button" id="ft-next">Next</button>
+  </div>
+  <p class="meta" id="ft-done" aria-live="polite" style="margin:12px 0 0"></p>
+</div>
+<script>
+(function () {
+  const all = [...document.querySelectorAll('#ft .step')];
+  const $ = id => document.getElementById(id);
+  const back = $('ft-back'), skip = $('ft-skip'), next = $('ft-next'), done = $('ft-done');
+  let now = all[0];
+  const box = s => s.querySelector('textarea');
+  const picks = s => [...s.querySelectorAll('.pick')];
+  const ask = s => (s.querySelector('label') || s.querySelector('.ask')).textContent;
+  const answer = s => {
+    if (box(s)) return box(s).value.trim();
+    const on = picks(s).find(b => b.getAttribute('aria-pressed') === 'true');
+    return on ? on.textContent : '';
+  };
+  const steps = () => all.filter(s => !s.dataset.needs || !$(s.dataset.needs) || $(s.dataset.needs).value.trim());
+  const last = () => steps().indexOf(now) === steps().length - 1;
+  const clear = s => { const e = s.querySelector('.err'); if (e) e.textContent = ''; done.textContent = ''; };
+  function show(focus) {
+    const list = steps(), at = list.indexOf(now);
+    all.forEach(s => { s.style.display = s === now ? '' : 'none'; });
+    now.querySelector('.meta').textContent = 'Question ' + (at + 1) + ' of ' + list.length + ' · ' + now.dataset.group;
+    back.style.visibility = at ? 'visible' : 'hidden';
+    skip.style.display = 'required' in now.dataset ? '' : 'none';
+    next.textContent = last() ? 'Finish' : 'Next';
+    done.textContent = '';
+    if (focus) (box(now) || picks(now)[0]).focus();
+  }
+  function finish() {
+    const text = steps().map((s, i) => (i + 1) + '. ' + ask(s) + '\n' + (answer(s) || '(skipped)')).join('\n\n');
+    sendPrompt('Fidelity test answers\n\n' + text);
+    done.textContent = 'Your answers are in the message box. Press send when you are ready.';
+  }
+  function go(skipping) {
+    if (!skipping && 'required' in now.dataset && !answer(now)) {
+      now.querySelector('.err').textContent = box(now) ? 'Type an answer first, or choose Skip.' : 'Choose one first, or choose Skip.';
+      (box(now) || picks(now)[0]).focus();
+      return;
+    }
+    clear(now);
+    if (last()) { finish(); return; }
+    now = steps()[steps().indexOf(now) + 1];
+    show(true);
+  }
+  all.forEach(s => {
+    if (box(s)) box(s).addEventListener('input', () => clear(s));
+    picks(s).forEach(b => b.addEventListener('click', () => {
+      picks(s).forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+      clear(s);
+    }));
+  });
+  back.addEventListener('click', () => { const at = steps().indexOf(now); if (at > 0) { now = steps()[at - 1]; show(true); } });
+  skip.addEventListener('click', () => go(true));
+  next.addEventListener('click', () => go(false));
+  show(false);
+})();
+</script>

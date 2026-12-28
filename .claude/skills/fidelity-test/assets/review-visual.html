@@ -1,0 +1,17 @@
+<style>
+#fm .sec { font-size: 16px; font-weight: 500; margin: 24px 0 8px; color: var(--text-primary); }
+#fm .sec:first-child { margin-top: 0; }
+#fm .row { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,6fr); gap: 20px; align-items: center; padding: 6px 0; }
+#fm .s { border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+#fm .g { border: 2px dashed var(--border-warning); }
+#fm .t { font-size: 15px; font-weight: 500; line-height: 1.4; margin: 0; color: var(--text-primary); }
+#fm .d { font-size: 13px; line-height: 1.45; margin: 2px 0 0; color: var(--text-secondary); }
+#fm .n { font-size: 14px; line-height: 1.55; margin: 0; color: var(--text-primary); }
+#fm .w { font-size: 12px; color: var(--text-warning); margin: 6px 0 0; }
+</style>
+<h2 class="sr-only">COUNT slides in COUNT sections, each with its title and description and, to the right, why the audience needs it. Slides LIST have gaps.</h2>
+<div id="fm">
+<p class="sec">SECTION NAME</p>
+<div class="row"><div class="s"><p class="t">1. SLIDE TITLE, WORD FOR WORD</p><p class="d">SLIDE DESCRIPTION, WORD FOR WORD</p></div><p class="n">ONE SENTENCE: WHY THE AUDIENCE NEEDS THIS SLIDE.</p></div>
+<div class="row"><div class="s g"><p class="t">2. SLIDE TITLE, WORD FOR WORD (SLIDE WITH A GAP)</p><p class="d">SLIDE DESCRIPTION, WORD FOR WORD</p><p class="w"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Needs data</p></div><p class="n">ONE SENTENCE: WHY THE AUDIENCE NEEDS THIS SLIDE.</p></div>
+</div>
